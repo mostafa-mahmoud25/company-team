@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>شركة نور — فريق العمل</title>
+<meta name="description" content="شركة نور — صفحة فريق العمل: المدير وستة موظفين، كل واحد بقسمه ومسؤولياته.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070a14;
+    --panel:#101732;
+    --panel-2:#0c1226;
+    --gold:#d9b45b;
+    --gold-2:#f5e3ad;
+    --gold-dim:rgba(217,180,91,.22);
+    --text:#eef1f9;
+    --muted:#97a1bd;
+    --line:rgba(217,180,91,.16);
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(900px 520px at 50% -8%, #1c2350 0%, rgba(28,35,80,0) 62%),
+      radial-gradient(700px 460px at 105% 8%, rgba(30,72,86,.55) 0%, rgba(30,72,86,0) 60%),
+      radial-gradient(600px 420px at -10% 42%, rgba(88,44,72,.4) 0%, rgba(88,44,72,0) 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Tajawal','Segoe UI',system-ui,-apple-system,'Noto Sans Arabic',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 40px;
+    overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+
+  .wrap{max-width:520px;margin:0 auto;padding:0 18px}
+
+  /* ---------- hero ---------- */
+  .hero{text-align:center;padding:30px 0 6px}
+  .brandmark{width:70px;height:70px;margin:0 auto 14px;display:block;filter:drop-shadow(0 8px 22px rgba(217,180,91,.22))}
+  .eyebrow{
+    font-size:12px;font-weight:500;color:var(--gold);
+    opacity:.92;margin-bottom:9px;
+  }
+  h1.company{
+    font-family:'Amiri','Tajawal',serif;
+    font-size:40px;line-height:1.12;margin:0;
+    font-weight:700;
+    background:linear-gradient(180deg,#fffaf0 0%, var(--gold-2) 46%, #c79a3e 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    letter-spacing:.01em;
+  }
+  .ph-line{margin-top:11px}
+  .ph-pill{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:'Tajawal',sans-serif;font-size:10.5px;font-weight:500;letter-spacing:.02em;
+    color:var(--gold-2);
+    background:rgba(217,180,91,.10);
+    border:1px dashed rgba(217,180,91,.5);
+    border-radius:999px;padding:4px 9px;cursor:help;
+    -webkit-text-fill-color:currentColor;
+  }
+  .ph-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.9}
+  .tagline{color:var(--muted);font-size:14px;margin:10px 0 0}
+  .rule{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 4px}
+  .rule::before,.rule::after{content:"";height:1px;width:56px;background:linear-gradient(90deg,transparent,var(--gold-dim))}
+  .rule::after{background:linear-gradient(90deg,var(--gold-dim),transparent)}
+  .rule span{width:6px;height:6px;border:1px solid var(--gold);transform:rotate(45deg);opacity:.85}
+
+  /* ---------- section titles ---------- */
+  .sec{
+    display:flex;align-items:center;gap:10px;
+    font-size:13.5px;font-weight:700;color:var(--gold-2);
+    margin:26px 0 12px;padding:0 2px;font-family:'Tajawal',sans-serif;
+  }
+  .sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .sec .count{
+    font-size:11px;font-weight:500;color:var(--muted);
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;padding:2px 8px;letter-spacing:0;
+  }
+
+  /* ---------- cards ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (min-width:430px){.grid{gap:14px}}
+
+  .card{
+    position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+    gap:2px;
+    padding:18px 12px 15px;
+    border-radius:var(--r);
+    border:1px solid rgba(255,255,255,.07);
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.055) 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(165deg, #141b39 0%, #0d1226 100%);
+    box-shadow:0 10px 24px -14px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05);
+    color:inherit;font:inherit;cursor:pointer;
+    overflow:hidden;
+    animation:rise .55s cubic-bezier(.2,.7,.3,1) backwards;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(90% 60% at 50% -20%, rgba(217,180,91,.16), transparent 70%);
+    opacity:0;transition:opacity .25s ease;
+  }
+  .card:active{transform:scale(.975)}
+  .card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  @media (hover:hover){
+    .card:hover{border-color:rgba(217,180,91,.34);box-shadow:0 16px 34px -16px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07)}
+    .card:hover::after{opacity:1}
+    .card:hover .av-ring{transform:scale(1.03)}
+  }
+
+  .av-ring{
+    width:76px;height:76px;border-radius:50%;padding:2px;margin-bottom:10px;
+    background:conic-gradient(from 140deg, rgba(217,180,91,.85), rgba(217,180,91,.12) 38%, rgba(217,180,91,.75) 68%, rgba(217,180,91,.12));
+    box-shadow:0 6px 18px -8px rgba(0,0,0,.9);
+    transition:transform .25s ease;
+  }
+  .av-ring svg{display:block;width:100%;height:100%;border-radius:50%;background:#0a0f1f}
+
+  .card .nm{font-size:16.5px;font-weight:700;letter-spacing:.01em;line-height:1.3}
+  .card .rl{font-size:11.5px;color:var(--gold);font-weight:500;letter-spacing:.04em}
+  .card .ln{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:7px;min-height:2.6em}
+  .card .more{
+    margin-top:10px;font-size:10.5px;color:rgba(217,180,91,.85);
+    display:inline-flex;align-items:center;gap:4px;letter-spacing:.02em;
+  }
+  .card .more::after{content:"‹";font-size:14px;line-height:1;transform:translateY(-1px)}
+
+  /* manager card */
+  .mgr{
+    width:100%;flex-direction:row;align-items:center;text-align:right;gap:16px;
+    padding:18px;border-radius:22px;
+    border:1px solid rgba(217,180,91,.34);
+    background:
+      radial-gradient(120% 130% at 88% 0%, rgba(217,180,91,.18) 0%, rgba(217,180,91,0) 58%),
+      linear-gradient(160deg, #1a2145 0%, #10152e 70%);
+    box-shadow:0 18px 40px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .mgr .av-ring{width:92px;height:92px;margin:0;flex:0 0 auto;
+    background:conic-gradient(from 160deg, #f5e3ad, #a9803a 30%, #f5e3ad 62%, #a9803a 88%, #f5e3ad)}
+  .mgr .nm{font-size:20px}
+  .mgr .rl{font-size:12px;letter-spacing:.08em;text-transform:none}
+  .mgr .ln{min-height:0;font-size:12.5px;margin-top:6px}
+  .mgr .more{margin-top:8px}
+  .mgr .body{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+    font-size:10px;font-weight:700;letter-spacing:.06em;color:#231a06;
+    background:linear-gradient(180deg,#f7e6b4,#d3a94f);
+    border-radius:999px;padding:3px 9px;
+    box-shadow:0 4px 12px -6px rgba(217,180,91,.9);
+  }
+  .badge::before{content:"★";font-size:9px}
+
+  /* ---------- footer ---------- */
+  .foot{margin:30px 2px 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.06)}
+  .foot p{margin:0;color:var(--muted);font-size:12px;line-height:1.85}
+  .foot .foot-note{margin-top:8px;color:rgba(217,180,91,.8);font-size:11.5px}
+
+  /* ---------- sheet ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(4,7,15,.66);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    opacity:0;transition:opacity .28s ease;z-index:40;
+  }
+  .scrim.in{opacity:1}
+  .sheet{
+    position:fixed;z-index:50;left:0;right:0;bottom:0;
+    max-width:520px;margin:0 auto;
+    max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:10px 20px calc(24px + env(safe-area-inset-bottom));
+    border-radius:26px 26px 0 0;
+    border:1px solid rgba(217,180,91,.22);border-bottom:none;
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(217,180,91,.13) 0%, rgba(217,180,91,0) 55%),
+      linear-gradient(180deg,#131a37 0%, #0a0e1d 100%);
+    box-shadow:0 -24px 60px -18px rgba(0,0,0,.95);
+    transform:translateY(102%);
+    transition:transform .42s cubic-bezier(.22,.9,.25,1);
+  }
+  .sheet.in{transform:translateY(0)}
+  .sheet .handle{width:42px;height:4px;border-radius:99px;background:rgba(255,255,255,.2);margin:4px auto 14px}
+  .sheet-top{display:flex;align-items:center;gap:15px}
+  .sheet .av-ring{width:84px;height:84px;margin:0;flex:0 0 auto}
+  .sheet-top .txt{flex:1;min-width:0}
+  .sheet h3{font-family:'Amiri','Tajawal',serif;font-size:27px;margin:0;font-weight:700;color:#fbf6ea;line-height:1.2}
+  .sheet .role-pill{
+    display:inline-block;margin-top:7px;font-size:11.5px;font-weight:500;color:var(--gold-2);
+    background:rgba(217,180,91,.12);border:1px solid rgba(217,180,91,.3);
+    border-radius:999px;padding:3px 11px;letter-spacing:.04em;
+  }
+  .sheet .owns{margin:16px 0 0;font-size:13px;line-height:1.8;color:#cdd5e8}
+  .sheet .owns b{color:var(--gold);font-weight:500}
+  .sheet .lbl{
+    font-size:11px;letter-spacing:.14em;color:var(--gold);opacity:.85;
+    margin:20px 0 10px;display:flex;align-items:center;gap:8px;
+  }
+  .sheet .lbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent)}
+  ul.duties{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+  ul.duties li{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:13.5px;line-height:1.75;color:#dde3f1;
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.055);
+    border-radius:13px;padding:10px 12px;
+  }
+  .sheet.in ul.duties li{animation:rise .4s cubic-bezier(.2,.7,.3,1) backwards}
+  ul.duties li .n{
+    flex:0 0 auto;width:19px;height:19px;border-radius:50%;
+    display:grid;place-items:center;
+    font-size:10.5px;font-weight:700;color:#241a06;
+    background:linear-gradient(180deg,#f5e3ad,#cf9f42);
+    margin-top:2px;
+  }
+  .sheet .close{
+    margin-top:20px;width:100%;padding:13px;border-radius:14px;cursor:pointer;
+    font-family:inherit;font-size:14px;font-weight:700;color:#241a06;
+    background:linear-gradient(180deg,#f7e6b4,#d3a94f);
+    border:none;box-shadow:0 10px 26px -14px rgba(217,180,91,.9);
+  }
+  .sheet .close:active{transform:scale(.99)}
+  .sheet .tip{margin:12px 2px 0;font-size:11px;color:var(--muted);line-height:1.7;text-align:center}
+
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  html.noanim *{animation:none!important;transition:none!important}
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;transition-duration:.001s!important}
+    .card{opacity:1;transform:none}
+    .sheet{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="hero">
+    <svg class="brandmark" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="gm" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f7e6b4"/><stop offset=".55" stop-color="#d9b45b"/><stop offset="1" stop-color="#a9803a"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 5 88 27v46L50 95 12 73V27z" fill="none" stroke="url(#gm)" stroke-width="2.2" opacity=".95"/>
+      <path d="M50 15 79 32v36L50 85 21 68V32z" fill="rgba(217,180,91,.07)" stroke="rgba(217,180,91,.3)" stroke-width="1"/>
+      <text x="50" y="66" text-anchor="middle" font-family="Amiri,serif" font-size="42" font-weight="700" fill="url(#gm)">ن</text>
+      <circle cx="50" cy="5" r="2.4" fill="#f5e3ad"/>
+      <circle cx="50" cy="95" r="2.4" fill="#a9803a"/>
+    </svg>
+    <div class="eyebrow">فريق العمل</div>
+    <h1 class="company"><span id="companyName">شركة نور</span></h1>
+    <div class="ph-line"><span class="ph-pill" id="phPill" title="اسم مؤقت">اسم مؤقت</span></div>
+    <p class="tagline" id="companyTagline">فريق واحد، وشغل ماشي بنظام</p>
+    <div class="rule"><span></span></div>
+  </header>
+
+  <section aria-labelledby="mgrTitle">
+    <h2 class="sec" id="mgrTitle">الإدارة</h2>
+    <div id="managerCard"></div>
+  </section>
+
+  <section aria-labelledby="teamTitle">
+    <h2 class="sec" id="teamTitle">الفريق <span class="count" id="teamCount"></span></h2>
+    <div class="grid" id="teamGrid"></div>
+  </section>
+
+  <footer class="foot">
+    <p>الصفحة دي تعريف بالفريق: كل واحد بقسمه والمسؤوليات اللي ماسكها. المسؤوليات التفصيلية لكل موظف هتتضاف هنا أول ما توصل.</p>
+    <p class="foot-note" id="footNote"></p>
+  </footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName" hidden>
+  <div class="handle"></div>
+  <div class="sheet-top">
+    <div class="av-ring" id="sheetAv"></div>
+    <div class="txt">
+      <h3 id="sheetName"></h3>
+      <span class="role-pill" id="sheetRole"></span>
+    </div>
+  </div>
+  <p class="owns" id="sheetOwns"></p>
+  <div class="lbl">اللي هو مسؤول عنه</div>
+  <ul class="duties" id="sheetDuties"></ul>
+  <button class="close" id="sheetClose" type="button">تمام، قفل</button>
+  <p class="tip">المسؤوليات دي مبدئية — التفاصيل الكاملة بتتضاف لكل موظف على حدة.</p>
+</div>
+
+<script>
+/* =====================================================================
+   عدّل من هنا بس:
+   - COMPANY: اسم الشركة والوصف.
+   - PEOPLE: كل موظف (اسم، وظيفة، سطر وصف، المسؤوليات، وشكل الأفاتار).
+   كل حاجة في الصفحة بتتبني من البيانات دي، فمش محتاج تلمس الـ HTML.
+   ===================================================================== */
+if (location.search.indexOf("noanim") > -1) document.documentElement.classList.add("noanim");
+
+const COMPANY = {
+  name: "شركة نور",              // ← اسم الشركة
+  tagline: "فريق واحد، وشغل ماشي بنظام",
+  isPlaceholder: false,           // true يظهر شارة «اسم مؤقت» جنب الاسم
+  footerNote: ""                  // ملاحظة صغيرة تحت الصفحة (سيبة فاضي لو مش عايزها)
+};
+
+const PEOPLE = [
+  {
+    id: "mostafa", name: "مصطفى محمود", role: "المدير", manager: true,
+    line: "بيمسك الصورة الكبيرة ويوزّع الشغل على الفريق.",
+    owns: "القرار النهائي، ومتابعة كل الأقسام",
+    duties: [
+      "رسم خطة الشركة وتوزيع الشغل على الأقسام",
+      "متابعة كل قسم ومراجعة الشغل قبل ما يطلع",
+      "القرارات الكبيرة والاتفاقات مع الجهات الخارجية",
+      "تقييم النتايج وشد الفريق في اتجاه واحد"
+    ],
+    av: { skin:"#e3b08a", hair:"#171a24", shirt:"#1c2647", bg1:"#2b3160", bg2:"#121732", style:"short", beard:true, tie:true }
+  },
+  {
+    id: "hassan", name: "حسن", role: "التسويق",
+    line: "بيوصّل صوت الشركة للناس الصح.",
+    owns: "التسويق والحملات والسوق",
+    duties: [
+      "خطة التسويق الشهرية",
+      "إدارة الحملات والإعلانات المدفوعة",
+      "دراسة السوق والمنافسين",
+      "متابعة نتايج الحملات وتحسينها"
+    ],
+    av: { skin:"#e8bb95", hair:"#201812", shirt:"#1f4f57", bg1:"#1f4c52", bg2:"#0e222c", style:"side", glasses:true }
+  },
+  {
+    id: "mahmoud", name: "محمود", role: "التخطيط",
+    line: "بيحوّل الأهداف لأرقام وخطوات.",
+    owns: "الخطط والأرقام والمتابعة",
+    duties: [
+      "خطة التشغيل والمواعيد",
+      "تحليل أرقام الشغل والتقارير",
+      "متابعة الأداء مقابل الخطة",
+      "اقتراح تحسينات في طريقة الشغل"
+    ],
+    av: { skin:"#d8a273", hair:"#141018", shirt:"#2b3a6b", bg1:"#2c3a70", bg2:"#111a35", style:"buzz", beard:true }
+  },
+  {
+    id: "hussain", name: "حسين", role: "المبيعات",
+    line: "بيحوّل الاهتمام لتعاقدات.",
+    owns: "العملاء والتفاوض والأهداف",
+    duties: [
+      "متابعة العملاء الجدد والفرص",
+      "عروض الأسعار والتفاوض",
+      "متابعة الهدف الشهري للمبيعات",
+      "تقرير بالمبيعات وحالة كل عميل"
+    ],
+    av: { skin:"#cf9a6d", hair:"#1a1310", shirt:"#6a2338", bg1:"#5a2033", bg2:"#1c0f1a", style:"curly", beard:true }
+  },
+  {
+    id: "sayed", name: "سيد", role: "السوشيال ميديا",
+    line: "بيخلي الشركة موجودة ومتفاعلة.",
+    owns: "المنصات والمحتوى والتفاعل",
+    duties: [
+      "خطة المحتوى الشهرية وترتيب النشر",
+      "إدارة حسابات الشركة والرد على الرسايل",
+      "كتابة الكابشن واختيار الصور مع الديزاين",
+      "متابعة التفاعل والأرقام وتقرير شهري"
+    ],
+    av: { skin:"#e9bd97", hair:"#101018", shirt:"#24303f", bg1:"#25405a", bg2:"#0d1a2a", style:"cap", capColor:"#2f5875" }
+  },
+  {
+    id: "mohamed", name: "محمد", role: "الديزاينات",
+    line: "بيحوّل أي فكرة لشكل يليق بالشركة.",
+    owns: "الهوية والشكل البصري",
+    duties: [
+      "هوية الشركة والمواد البصرية",
+      "تصميم إعلانات السوشيال والمنشورات",
+      "تصميم العروض والكتالوجات والبروشورات",
+      "مراجعة الشكل النهائي لأي حاجة بتطلع للعميل"
+    ],
+    av: { skin:"#dcaa7e", hair:"#191119", shirt:"#3a2b52", bg1:"#3b2a5e", bg2:"#150f28", style:"bun", glasses:"round" }
+  },
+  {
+    id: "ahmed", name: "أحمد", role: "خدمة العملاء",
+    line: "أول واحد العميل بيكلمه، وآخر واحد بيطمنه.",
+    owns: "استفسارات العملاء والشكاوى",
+    duties: [
+      "الرد على استفسارات العملاء بسرعة",
+      "متابعة الشكاوى لحد ما تتحل",
+      "تسجيل ملاحظات العملاء وتوصيلها للفريق",
+      "متابعة رضا العميل بعد الخدمة"
+    ],
+    av: { skin:"#e6b48c", hair:"#1b1410", shirt:"#1f3b2f", bg1:"#1f4436", bg2:"#0c1f19", style:"short", beard:true, headset:true }
+  }
+];
+
+/* ---------------- الأفاتار: SVG مرسوم بالكود ---------------- */
+function avatar(p){
+  const a = p.av, u = p.id;
+  const hairStyles = {
+    short:  'M38 26 H82 V43 C75 47 67 44 59 45.5 C51 47 43 45 38 48 Z',
+    side:   'M38 26 H82 V39 C74 49 63 42 53 46.5 C46 49.5 41 45 38 50 Z',
+    buzz:   'M38 26 H82 V41 C74 44 66 42 59 43 C51 44 44 42 38 44 Z',
+    curly:  'M38 26 H82 V42 C76 45 70 42 64 44 C58 46 50 43 44 45 C41 46 39 44 38 45 Z',
+    bun:    'M38 26 H82 V40 C75 46 66 43 59 44.5 C51 46 43 44 38 47 Z'
+  };
+  const beard = a.beard ? `<path d="M43.6 55.5c1.2 13.5 8 21.5 16.4 21.5s15.2-8 16.4-21.5c-1.8 8.5-4.6 12-7.6 13.2-2.8 1.1-5.6 1.6-8.8 1.6s-6-.5-8.8-1.6c-3-1.2-5.8-4.7-7.6-13.2Z" fill="${a.hair}" opacity=".62"/>` : '';
+  const glasses = a.glasses === "round"
+    ? `<g stroke="rgba(245,227,173,.9)" stroke-width="1.5" fill="rgba(255,255,255,.07)">
+         <circle cx="52.5" cy="53" r="6.2"/><circle cx="67.5" cy="53" r="6.2"/>
+         <path d="M58.7 53h2.6"/><path d="M46.3 52l-4.6.8"/><path d="M73.7 52l4.6.8" fill="none"/>
+       </g>`
+    : a.glasses
+    ? `<g stroke="rgba(245,227,173,.85)" stroke-width="1.4" fill="rgba(255,255,255,.06)">
+         <rect x="46.6" y="48.2" width="12.2" height="9.6" rx="3.2"/><rect x="61.2" y="48.2" width="12.2" height="9.6" rx="3.2"/>
+         <path d="M58.8 52.6h2.4"/><path d="M46.6 51l-4.4.8"/><path d="M73.4 51l4.4.8" fill="none"/>
+       </g>`
+    : '';
+  const capColor = a.capColor || "#31506d";
+  const cap = a.style === "cap" ? `
+      <path d="M39 48c0-12.5 9.4-20.5 21-20.5S81 35.5 81 48Z" fill="${capColor}"/>
+      <path d="M39 48c0-12.5 9.4-20.5 21-20.5S81 35.5 81 48Z" fill="url(#cap-${u})"/>
+      <ellipse cx="60" cy="48" rx="23" ry="4.2" fill="#16233a"/>
+      <path d="M39 46.2h42" stroke="rgba(217,180,91,.55)" stroke-width="1.6"/>
+      <circle cx="60" cy="28.5" r="2.6" fill="#d9b45b" opacity=".9"/>` : '';
+  const hair = a.style === "cap" ? "" : `<path d="${hairStyles[a.style] || hairStyles.short}" fill="${a.hair}"/>`;
+  const bun = a.style === "bun" ? `<circle cx="60" cy="24.5" r="7.2" fill="${a.hair}"/><path d="M53 27.5c4 2.6 10 2.6 14 0" stroke="rgba(0,0,0,.35)" stroke-width="1.4" fill="none"/>` : '';
+  const curls = a.style === "curly" ? [44,50,56,62,68,74].map((x,i)=>`<circle cx="${x}" cy="${37 - (i%2)*2.5}" r="5.4" fill="${a.hair}"/>`).join('') : '';
+  const headset = a.headset ? `
+      <path d="M39.5 51a20.5 20.5 0 0 1 41 0" stroke="#d9b45b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <rect x="34.6" y="49" width="7" height="13" rx="3.5" fill="#d9b45b"/>
+      <rect x="78.4" y="49" width="7" height="13" rx="3.5" fill="#d9b45b"/>
+      <path d="M41 60.5c.5 7.5 4.5 11 9.5 12.2" stroke="#d9b45b" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="52" cy="73.2" r="2.6" fill="#d9b45b"/>` : '';
+  const tie = a.tie ? `
+      <path d="M60 89l-4.4 6.4 4.4 15 4.4-15Z" fill="url(#tie-${u})"/>
+      <circle cx="60" cy="92.4" r="2.9" fill="#f5e3ad"/>` : '';
+
+  return `
+  <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="صورة ${p.name}">
+    <defs>
+      <linearGradient id="bg-${u}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${a.bg1}"/><stop offset="1" stop-color="${a.bg2}"/>
+      </linearGradient>
+      <linearGradient id="sh-${u}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${a.shirt}"/><stop offset="1" stop-color="${a.bg2}"/>
+      </linearGradient>
+      <linearGradient id="tie-${u}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f7e6b4"/><stop offset="1" stop-color="#b98f38"/>
+      </linearGradient>
+      <linearGradient id="cap-${u}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgba(255,255,255,.16)"/><stop offset="1" stop-color="rgba(0,0,0,.35)"/>
+      </linearGradient>
+      <clipPath id="head-${u}"><ellipse cx="60" cy="52" rx="19.6" ry="22.6"/></clipPath>
+    </defs>
+
+    <circle cx="60" cy="60" r="60" fill="url(#bg-${u})"/>
+    <ellipse cx="60" cy="26" rx="44" ry="30" fill="#ffffff" opacity=".07"/>
+
+    <!-- كتفين -->
+    <path d="M13 120c0-22.5 20.5-35 47-35s47 12.5 47 35Z" fill="url(#sh-${u})"/>
+    <path d="M46 86c4 6 8.6 9 14 9s10-3 14-9" fill="rgba(255,255,255,.08)"/>
+    ${tie}
+
+    <!-- رقبة -->
+    <path d="M52.5 70h15v13.5c0 4.6-3.4 7.5-7.5 7.5s-7.5-2.9-7.5-7.5Z" fill="${a.skin}"/>
+    <ellipse cx="60" cy="71.5" rx="7.6" ry="3.6" fill="rgba(0,0,0,.16)"/>
+
+    <!-- ودان -->
+    <ellipse cx="39.6" cy="55" rx="3.6" ry="4.8" fill="${a.skin}"/>
+    <ellipse cx="80.4" cy="55" rx="3.6" ry="4.8" fill="${a.skin}"/>
+
+    <!-- راس -->
+    <ellipse cx="60" cy="52" rx="19.6" ry="22.6" fill="${a.skin}"/>
+    <ellipse cx="60" cy="52" rx="19.6" ry="22.6" fill="url(#cap-${u})" opacity=".35"/>
+    ${beard}
+    <g clip-path="url(#head-${u})">${hair}${curls}</g>
+    ${bun}${cap}
+
+    <!-- عيون -->
+    <ellipse cx="52.8" cy="52.4" rx="2.1" ry="2.5" fill="#1d2130"/>
+    <ellipse cx="67.2" cy="52.4" rx="2.1" ry="2.5" fill="#1d2130"/>
+    <circle cx="53.5" cy="51.6" r=".7" fill="#fff" opacity=".75"/>
+    <circle cx="67.9" cy="51.6" r=".7" fill="#fff" opacity=".75"/>
+    <!-- حواجب -->
+    <path d="M48.6 46.4c2-1.3 4.8-1.5 6.8-.5" stroke="${a.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <path d="M64.6 45.9c2-1 4.8-.8 6.8.5" stroke="${a.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+    <!-- مناخير -->
+    <path d="M60 53.5v4.6c0 1-.7 1.6-1.7 1.8" stroke="rgba(0,0,0,.26)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <!-- بق -->
+    <path d="M55.4 63.6c2.2 1.9 6.8 1.9 9 0" stroke="rgba(105,45,45,.72)" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+
+    ${glasses}${headset}
+  </svg>`;
+}
+
+/* ---------------- بناء الصفحة ---------------- */
+const byId = (id) => document.getElementById(id);
+
+byId("companyName").textContent = COMPANY.name;
+byId("companyTagline").textContent = COMPANY.tagline;
+byId("footNote").textContent = COMPANY.footerNote || "";
+document.title = COMPANY.name + " — فريق العمل";
+if (!COMPANY.isPlaceholder) {
+  const pill = byId("phPill");
+  if (pill) pill.remove();
+}
+
+function cardHTML(p, i, isManager){
+  return `
+  <button class="card ${isManager ? "mgr" : ""}" type="button" data-id="${p.id}" style="animation-delay:${60 + i*65}ms">
+    <span class="av-ring">${avatar(p)}</span>
+    ${isManager ? `<span class="body">` : ``}
+      <span class="nm">${p.name}</span>
+      <span class="rl">${p.role}</span>
+      <span class="ln">${p.line}</span>
+      ${isManager ? `<span class="badge">المدير المسؤول</span>` : ``}
+      <span class="more">${isManager ? "تفاصيل الإدارة" : "شوف شغله"}</span>
+    ${isManager ? `</span>` : ``}
+  </button>`;
+}
+
+const manager = PEOPLE.find(p => p.manager);
+const team = PEOPLE.filter(p => !p.manager);
+byId("managerCard").innerHTML = cardHTML(manager, 0, true);
+byId("teamGrid").innerHTML = team.map((p, i) => cardHTML(p, i, false)).join("");
+byId("teamCount").textContent = team.length + " أعضاء";
+
+/* ---------------- الشيت ---------------- */
+const sheet = byId("sheet"), scrim = byId("scrim");
+let lastFocus = null;
+
+function openSheet(p){
+  lastFocus = document.activeElement;
+  byId("sheetAv").innerHTML = avatar(p);
+  byId("sheetName").textContent = p.name;
+  byId("sheetRole").textContent = p.role;
+  byId("sheetOwns").innerHTML = `<b>ماسك:</b> ${p.owns}`;
+  byId("sheetDuties").innerHTML = p.duties.map((d, i) =>
+    `<li style="animation-delay:${80 + i*55}ms"><span class="n">${i+1}</span><span>${d}</span></li>`
+  ).join("");
+
+  sheet.hidden = false; scrim.hidden = false;
+  document.body.classList.add("locked");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    sheet.classList.add("in"); scrim.classList.add("in");
+    sheet.scrollTop = 0;
+  }));
+  byId("sheetClose").focus({ preventScroll: true });
+}
+
+function closeSheet(){
+  sheet.classList.remove("in"); scrim.classList.remove("in");
+  document.body.classList.remove("locked");
+  setTimeout(() => { sheet.hidden = true; scrim.hidden = true; }, 380);
+  if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+}
+
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".card");
+  if (card){
+    const p = PEOPLE.find(x => x.id === card.dataset.id);
+    if (p) openSheet(p);
+  }
+});
+byId("sheetClose").addEventListener("click", closeSheet);
+
+/* لينك مباشر لموظف: index.html#p=hassan */
+(function deepLink(){
+  const m = /^#p=([a-z]+)$/.exec(location.hash || "");
+  if (!m) return;
+  const p = PEOPLE.find(x => x.id === m[1]);
+  if (p) setTimeout(() => openSheet(p), 260);
+})();
+scrim.addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+</script>
+</body>
+</html>
