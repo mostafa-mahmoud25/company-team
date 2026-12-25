@@ -457,13 +457,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "sender_unknown", "sender": sender_raw,
                                         "people": [p["id"] for p in PEOPLE]})
 
-            if not agent:
-                # من غير التوكن: المدير بس هو اللي بيبعت من الصفحة
-                if sender["id"] != "mostafa":
-                    return self._send(401, {"error": "token_required",
-                                            "message": "الكتابة باسم الموظفين محتاجة التوكن"})
-                if room == TEAM_ROOM:
-                    pass  # المدير يبعت في غرفة الفريق عادي
+            # الكتابة مفتوحة من غير توكن (الصفحة والمراقب) — التوكن بيوسّع مش بيقيّد.
+            # لو التوكن مظبوط على السيرفر واتبعت غلط، بنرفض.
+            if not agent and AGENT_TOKEN and self.headers.get("Authorization"):
+                return self._send(401, {"error": "bad_token",
+                                        "message": "التوكن اللي اتبعت غلط"})
 
             text = (body.get("text") or "").strip()
             if not text:
@@ -479,6 +477,7 @@ class Handler(BaseHTTPRequestHandler):
                 "sender_role": sender["role"],
                 "text": text,
                 "via": "agent" if agent else "page",
+                "via_open": (not agent),
                 "created_at": now_iso(),
             }
             with LOCK:
