@@ -1,9 +1,11 @@
 services:
   - type: web
-    name: company-team
-    runtime: static
-    staticPublishPath: .
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
+    name: noor-company
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: "echo no-build-step"
+    startCommand: "python3 server.py"
+    envVars:
+      - key: AGENT_TOKEN
+        sync: false
