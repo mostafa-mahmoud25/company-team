@@ -69,6 +69,8 @@
 | `GET` | `/api/messages?room=hassan` | آخر 200 رسالة في الغرفة |
 | `GET` | `/api/messages?room=team&since=2026-12-25T12:00:00Z` | الرسايل الجديدة بس (للـ polling) |
 | `GET` | `/api/messages?room=team&after=<message_id>` | بدل `since` لو معاك آخر id |
+| `GET` | `/api/messages?room=all&since=<iso>` | كل الرسايل في كل الغرف (للمتابعة الدورية) |
+| `DELETE` | `/api/messages/{id}` | حذف رسالة (بالتوكن بس) |
 | `POST` | `/api/messages` | `{"room":"hassan","sender":"hassan","text":"..."}` |
 
 رد القراءة:
