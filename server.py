@@ -350,7 +350,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "room_required",
                                         "rooms": [r["id"] for r in ROOMS.values()]})
             room = str(room_raw).strip()
-            if room not in ROOMS:
+            all_rooms = room == "all"
+            if not all_rooms and room not in ROOMS:
                 p = resolve_person(room)
                 if p is None:
                     return self._send(404, {"error": "room_not_found", "room": room,
@@ -365,7 +366,7 @@ class Handler(BaseHTTPRequestHandler):
 
             with LOCK:
                 data = load_state()
-            msgs = [m for m in data["messages"] if m.get("room") == room]
+            msgs = [m for m in data["messages"] if all_rooms or m.get("room") == room]
             msgs.sort(key=lambda m: (m.get("seq", 0), m.get("created_at") or ""))
 
             if after_raw:
@@ -381,8 +382,8 @@ class Handler(BaseHTTPRequestHandler):
 
             return self._send(200, {
                 "room": room,
-                "room_name": ROOMS[room]["name"],
-                "kind": ROOMS[room]["kind"],
+                "room_name": "كل الغرف" if all_rooms else ROOMS[room]["name"],
+                "kind": "all" if all_rooms else ROOMS[room]["kind"],
                 "count": len(msgs),
                 "messages": msgs,
                 "server_time": now_iso(),
@@ -435,6 +436,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "room_required",
                                         "rooms": [r["id"] for r in ROOMS.values()]})
             room = str(room_raw).strip()
+            if room == "all":
+                return self._send(400, {"error": "room_required",
+                                        "message": "مينفعش تبعت لغرفة all — اختار غرفة",
+                                        "rooms": [r["id"] for r in ROOMS.values()]})
             if room not in ROOMS:
                 p = resolve_person(room)
                 if p is None:
@@ -521,6 +526,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_DELETE(self):
         path = urlparse(self.path).path
         parts = [p for p in path.split("/") if p]
+        if len(parts) == 3 and parts[0] == "api" and parts[1] == "messages":
+            if not self._is_agent():
+                return self._send(401, {"error": "token_required",
+                                        "message": "حذف الرسايل محتاج التوكن"})
+            msg_id = parts[2]
+            with LOCK:
+                data = load_state()
+                before = len(data["messages"])
+                data["messages"] = [m for m in data["messages"] if m.get("id") != msg_id]
+                if len(data["messages"]) == before:
+                    return self._send(404, {"error": "message_not_found", "id": msg_id})
+                save_state(data)
+            return self._send(200, {"deleted": True, "id": msg_id})
         if len(parts) != 3 or parts[0] != "api" or parts[1] != "tasks":
             return self._send(404, {"error": "not_found", "path": path})
         task_id = parts[2]
