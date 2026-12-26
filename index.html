@@ -794,7 +794,7 @@ const CHAT = { room:null, messages:[], timer:null, lastTs:null, justSent:false }
 /* رسايل الاختبار بتاعة المراقب مش بتتعرض */
 function hiddenBubble(m){
   const t = (m && m.text) || "";
-  return t.startsWith("تجربة سرعة الرد") || t.startsWith("اختبار المراقب");
+  return t.startsWith("تجربة سرعة الرد") || t.startsWith("اختبار المراقب") || t.indexOf("رسالة اختبار") !== -1;
 }
 
 function bubbleHTML(m, room){
