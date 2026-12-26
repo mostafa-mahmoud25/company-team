@@ -552,6 +552,44 @@ async function loadState(){
 }
 function hideBoot(){ const b = $("boot"); if (b){ b.classList.add("hide"); setTimeout(()=>b.remove(), 450); } }
 
+/* ===================== تحديث الصفحة وهي مفتوحة ===================== */
+/* كل 15 ثانية بنجيب الحالة من السيرفر ونحدّث المهام من غير ما نعمل reload
+   ولا نفقد اللي بيتكتب في خانة الرسالة ولا نرجّع الشيت لفوق. */
+let REFRESHING = false;
+async function refreshState(){
+  if (REFRESHING || !STATE) return;
+  REFRESHING = true;
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (!res.ok) return;
+    const fresh = await res.json();
+    if (!fresh || !Array.isArray(fresh.tasks)) return;
+    STATE.tasks = fresh.tasks;
+    STATE.stats = fresh.stats || STATE.stats;
+    STATE.people = fresh.people || STATE.people;
+    STATE.company = fresh.company || STATE.company;
+    renderCards();
+    if (!view) return;
+    // الشات عنده poll لوحده كل 4 ثواني — مش بنلمسه عشان ما نضايقش الكتابة
+    if ((view.type === "person" && view.tab === "chat") || view.type === "team") return;
+    const sheet = $("sheet");
+    const keep = sheet ? sheet.scrollTop : 0;
+    const mi = $("msgInput");
+    const draft = mi ? mi.value : null;
+    renderSheet();
+    const sheet2 = $("sheet");
+    if (sheet2) sheet2.scrollTop = keep;
+    const mi2 = $("msgInput");
+    if (mi2 && draft) mi2.value = draft;
+  } catch (e) {
+    /* الشبكة قطعت — بنحاول في اللي بعده */
+  } finally {
+    REFRESHING = false;
+  }
+}
+setInterval(() => { if (!document.hidden) refreshState(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshState(); });
+
 /* ===================== رسم الكروت ===================== */
 function taskCount(id){
   const s = (STATE && STATE.stats && STATE.stats[id]) || {open:0, done:0};
@@ -753,6 +791,12 @@ function sheetAll(){
 /* ===================== الشات ===================== */
 const CHAT = { room:null, messages:[], timer:null, lastTs:null, justSent:false };
 
+/* رسايل الاختبار بتاعة المراقب مش بتتعرض */
+function hiddenBubble(m){
+  const t = (m && m.text) || "";
+  return t.startsWith("تجربة سرعة الرد") || t.startsWith("اختبار المراقب");
+}
+
 function bubbleHTML(m, room){
   const mine = m.sender === "mostafa";
   const showWho = room === "team" && !mine;
@@ -796,10 +840,10 @@ async function loadChat(full){
     const data = await api(url);
     if (CHAT.room !== room) return;
     if (full){
-      CHAT.messages = data.messages || [];
+      CHAT.messages = (data.messages || []).filter(m => !hiddenBubble(m));
     } else {
       const seen = new Set(CHAT.messages.map(m => m.id));
-      (data.messages || []).forEach(m => { if (!seen.has(m.id)) CHAT.messages.push(m); });
+      (data.messages || []).forEach(m => { if (!seen.has(m.id) && !hiddenBubble(m)) CHAT.messages.push(m); });
     }
     const last = CHAT.messages[CHAT.messages.length - 1];
     CHAT.lastTs = last ? last.created_at : null;
