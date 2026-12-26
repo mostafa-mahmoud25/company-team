@@ -16,6 +16,7 @@
 تشغيل محلي:  python3 server.py
 """
 
+import base64
 import json
 import os
 import re
@@ -31,12 +32,14 @@ from urllib.parse import parse_qs, unquote, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(ROOT, "data")
 DATA_FILE = os.path.join(DATA_DIR, "state.json")
+IMAGE_DIR = os.path.join(DATA_DIR, "images")
 AGENT_TOKEN = (os.environ.get("AGENT_TOKEN") or "").strip()
 LOCK = threading.Lock()
 
 MAX_TASK_LEN = 600
 MAX_MSG_LEN = 2000
 MAX_MESSAGES = 5000
+MAX_IMAGE_BYTES = 4 * 1024 * 1024  # 4MB بعد فك التشفير
 TEAM_ROOM = "team"
 
 PEOPLE = [
@@ -344,6 +347,19 @@ class Handler(BaseHTTPRequestHandler):
                                 "role": person["role"]}
             return self._send(200, out)
 
+        if path.startswith("/api/images/"):
+            name = unquote(path[len("/api/images/"):])
+            if not re.match(r"^[a-f0-9]{12}\.(png|jpg|jpeg|webp)$", name):
+                return self._send(400, {"error": "bad_image_name"})
+            fp = os.path.join(IMAGE_DIR, name)
+            if not os.path.isfile(fp):
+                return self._send(404, {"error": "image_not_found"})
+            ctype = ("image/png" if name.endswith(".png")
+                     else "image/webp" if name.endswith(".webp") else "image/jpeg")
+            with open(fp, "rb") as f:
+                body_bytes = f.read()
+            return self._send(200, body_bytes, ctype, extra={"Cache-Control": "max-age=86400"})
+
         if path == "/api/messages":
             room_raw = (query.get("room") or [None])[0]
             if not room_raw:
@@ -464,13 +480,33 @@ class Handler(BaseHTTPRequestHandler):
                                         "message": "التوكن اللي اتبعت غلط"})
 
             text = (body.get("text") or "").strip()
-            if not text:
+            image = (body.get("image") or "").strip()
+            if not text and not image:
                 return self._send(400, {"error": "text_required"})
             if len(text) > MAX_MSG_LEN:
                 return self._send(400, {"error": "text_too_long", "max": MAX_MSG_LEN})
 
+            msg_id = uuid.uuid4().hex[:12]
+            img_name = None
+            if image:
+                m = re.match(r"^data:(image/(?:png|jpeg|jpg|webp));base64,(.+)$", image, re.S)
+                if not m:
+                    return self._send(400, {"error": "bad_image",
+                                            "message": "الصورة لازم تتبعت data URL من نوع png/jpeg/webp"})
+                ext = "jpg" if m.group(1).endswith(("jpeg", "jpg")) else m.group(1).split("/")[1]
+                try:
+                    raw = base64.b64decode(m.group(2))
+                except Exception:  # noqa: BLE001
+                    return self._send(400, {"error": "bad_image_b64"})
+                if len(raw) > MAX_IMAGE_BYTES:
+                    return self._send(413, {"error": "image_too_big", "max": MAX_IMAGE_BYTES})
+                os.makedirs(IMAGE_DIR, exist_ok=True)
+                img_name = msg_id + "." + ext
+                with open(os.path.join(IMAGE_DIR, img_name), "wb") as f:
+                    f.write(raw)
+
             msg = {
-                "id": uuid.uuid4().hex[:12],
+                "id": msg_id,
                 "room": room,
                 "sender": sender["id"],
                 "sender_name": sender["name"],
@@ -480,6 +516,8 @@ class Handler(BaseHTTPRequestHandler):
                 "via_open": (not agent),
                 "created_at": now_iso(),
             }
+            if img_name:
+                msg["image"] = "/api/images/" + img_name
             with LOCK:
                 data = load_state()
                 data_seq = max([m.get("seq", 0) for m in data["messages"]] or [0])
@@ -533,10 +571,18 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 data = load_state()
                 before = len(data["messages"])
+                gone = [m for m in data["messages"] if m.get("id") == msg_id]
                 data["messages"] = [m for m in data["messages"] if m.get("id") != msg_id]
                 if len(data["messages"]) == before:
                     return self._send(404, {"error": "message_not_found", "id": msg_id})
                 save_state(data)
+            for g in gone:
+                ip = (g.get("image") or "").rsplit("/", 1)[-1]
+                if ip:
+                    try:
+                        os.remove(os.path.join(IMAGE_DIR, ip))
+                    except OSError:
+                        pass
             return self._send(200, {"deleted": True, "id": msg_id})
         if len(parts) != 3 or parts[0] != "api" or parts[1] != "tasks":
             return self._send(404, {"error": "not_found", "path": path})
