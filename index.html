@@ -229,6 +229,10 @@
     display:flex;align-items:center;gap:8px;
   }
   .lbl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-dim),transparent)}
+  .msgimg{max-width:100%;border-radius:12px;display:block;margin-top:6px;border:1px solid rgba(255,255,255,.08)}
+  .imgbtn{background:transparent;border:1px solid var(--line,rgba(255,255,255,.16));color:inherit;border-radius:10px;padding:0 10px;font-size:18px;line-height:1;cursor:pointer}
+  .imgprev{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font-size:12px;opacity:.9}
+  .imgprev img{width:54px;height:54px;object-fit:cover;border-radius:8px}
   ul.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
   li.task{
     display:flex;align-items:flex-start;gap:10px;
@@ -709,9 +713,12 @@ function sheetPerson(id){
   <div id="pane-chat" ${view.tab === "chat" ? "" : "hidden"}>
     <div class="chat-list" id="chatList"></div>
     <form class="addrow chat-send" data-form="msg" data-room="${p.id}">
+      <button type="button" class="imgbtn" data-act="pickimg" title="ابعت صورة">📷</button>
+      <input type="file" accept="image/*" class="imgin" hidden>
       <input type="text" name="text" id="msgInput" placeholder="اكتب لـ${esc(p.name)}…" maxlength="2000" autocomplete="off">
       <button type="submit">ابعت</button>
     </form>
+    <div class="imgprev" hidden></div>
   </div>`;
 }
 
@@ -732,9 +739,12 @@ function sheetTeam(){
   </div>
   <div class="chat-list" id="chatList" style="max-height:54dvh"></div>
   <form class="addrow chat-send" data-form="msg" data-room="team">
+    <button type="button" class="imgbtn" data-act="pickimg" title="ابعت صورة">📷</button>
+    <input type="file" accept="image/*" class="imgin" hidden>
     <input type="text" name="text" id="msgInput" placeholder="اكتب للفريق كله…" maxlength="2000" autocomplete="off">
     <button type="submit">ابعت</button>
   </form>
+  <div class="imgprev" hidden></div>
   <p class="hint">أي رسالة هنا بتوصل لكل الفريق. الردود بتيجي من مساحة كل واحد.</p>`;
 }
 
@@ -791,6 +801,41 @@ function sheetAll(){
 /* ===================== الشات ===================== */
 const CHAT = { room:null, messages:[], timer:null, lastTs:null, justSent:false };
 
+/* صورة مرفقة قبل الإرسال */
+const PICK = { data: null };
+function pickForm(){ return document.querySelector("form[data-form=msg]"); }
+function pickPreview(){
+  const box = document.querySelector(".imgprev");
+  if (!box) return;
+  if (!PICK.data){ box.hidden = true; box.innerHTML = ""; return; }
+  box.hidden = false;
+  box.innerHTML = `<img src="${PICK.data}" alt=""><span>صورة جاهزة للإرسال</span><button type="button" data-act="unpick">مسح</button>`;
+}
+function shrinkImage(file){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1200;
+        let { width: w, height: h } = img;
+        if (w > max || h > max){
+          const k = Math.min(max / w, max / h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        const cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        resolve(cv.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = reject;
+      img.src = fr.result;
+    };
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
 /* رسايل الاختبار بتاعة المراقب مش بتتعرض */
 function hiddenBubble(m){
   const t = (m && m.text) || "";
@@ -804,7 +849,7 @@ function bubbleHTML(m, room){
     ${mine ? "" : `<span class="mav">${avatar(m.sender, m.sender_name)}</span>`}
     <div class="mb">
       ${showWho ? `<span class="mwho">${esc(m.sender_name)} · ${esc(m.sender_role)}</span>` : ""}
-      <div class="bubble">${esc(m.text)}</div>
+      <div class="bubble">${esc(m.text)}${m.image ? `<img class="msgimg" src="${esc(m.image)}" alt="" loading="lazy">` : ""}</div>
       <span class="mtime">${fmtDate(m.created_at)}</span>
     </div>
   </div>`;
@@ -901,6 +946,21 @@ document.addEventListener("click", async (e) => {
 
   if (act === "close"){ closeSheet(); return; }
 
+  if (act === "pickimg"){
+    const form = btn.closest("form");
+    const inp = form ? form.querySelector("input.imgin") : null;
+    if (inp) inp.click();
+    return;
+  }
+
+  if (act === "unpick"){
+    PICK.data = null;
+    const inp = document.querySelector("form[data-form=msg] input.imgin");
+    if (inp) inp.value = "";
+    pickPreview();
+    return;
+  }
+
   if (act === "toggle"){
     const id = btn.dataset.task;
     const t = (STATE.tasks || []).find(x => x.id === id);
@@ -929,6 +989,17 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+document.addEventListener("change", async (e) => {
+  const inp = e.target.closest("input.imgin");
+  if (!inp) return;
+  const f = (inp.files || [])[0];
+  if (!f) return;
+  try {
+    PICK.data = await shrinkImage(f);
+    pickPreview();
+  } catch (err){ toast("مقدرتش أقرأ الصورة"); }
+});
+
 document.addEventListener("submit", async (e) => {
   const form = e.target.closest("form[data-form]");
   if (!form) return;
@@ -955,16 +1026,22 @@ document.addEventListener("submit", async (e) => {
   if (form.dataset.form === "msg"){
     const input = form.querySelector("input[name=text]");
     const text = (input.value || "").trim();
-    if (!text){ input.focus(); return; }
+    const image = PICK.data;
+    if (!text && !image){ input.focus(); return; }
     const room = form.dataset.room;
-    const btn = form.querySelector("button");
+    const btn = form.querySelector("button[type=submit]");
     btn.disabled = true;
     try {
-      const res = await api("/api/messages", { method: "POST", body: JSON.stringify({ room, sender: "mostafa", text }) });
+      const payload = { room, sender: "mostafa", text };
+      if (image) payload.image = image;
+      const res = await api("/api/messages", { method: "POST", body: JSON.stringify(payload) });
       CHAT.messages.push(res.message);
       CHAT.lastTs = res.message.created_at;
       CHAT.justSent = true;
       input.value = "";
+      PICK.data = null;
+      const fi = form.querySelector("input.imgin"); if (fi) fi.value = "";
+      pickPreview();
       renderChatList();
     } catch (err){ toast("الرسالة ما اتبعتتش: " + err.message); }
     btn.disabled = false;
