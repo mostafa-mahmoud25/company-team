@@ -546,6 +546,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "owner_required",
                                         "message": "اختار الموظف: owner = id أو اسم",
                                         "people": [p["name"] for p in PEOPLE]})
+            if not self._is_agent() and not person.get("manager"):
+                return self._send(401, {"error": "agent_token_required",
+                                        "message": "إنشاء مهمة لموظف محتاج توكن الوكيل"})
             text = (body.get("text") or "").strip()
             if not text:
                 return self._send(400, {"error": "text_required"})
@@ -604,6 +607,10 @@ class Handler(BaseHTTPRequestHandler):
             if not agent and AGENT_TOKEN and self.headers.get("Authorization"):
                 return self._send(401, {"error": "bad_token",
                                         "message": "التوكن اللي اتبعت غلط"})
+            # انتحال صفة موظف/الوكيل محتاج التوكن. من غير توكن بنسمح بالمدير بس.
+            if not agent and not sender.get("manager"):
+                return self._send(401, {"error": "agent_token_required",
+                                        "message": "الكتابة باسم موظف محتاجة توكن الوكيل"})
 
             text = (body.get("text") or "").strip()
             image = (body.get("image") or "").strip()
