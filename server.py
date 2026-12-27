@@ -24,6 +24,7 @@ import re
 import tempfile
 import threading
 import time
+import urllib.request
 import uuid
 from collections import defaultdict, deque
 from datetime import datetime, timezone
@@ -36,7 +37,12 @@ DATA_FILE = os.path.join(DATA_DIR, "state.json")
 IMAGE_DIR = os.path.join(DATA_DIR, "images")
 FILES_DIR = os.path.join(DATA_DIR, "files")
 AGENT_TOKEN = (os.environ.get("AGENT_TOKEN") or "").strip()
+# تخزين ثابت اختياري: أي KV REST متوافق مع Upstash (STATE_URL + STATE_TOKEN).
+STATE_URL = (os.environ.get("STATE_URL") or "").strip().rstrip("/")
+STATE_TOKEN = (os.environ.get("STATE_TOKEN") or "").strip()
+STATE_KEY = (os.environ.get("STATE_KEY") or "nona_state").strip()
 LOCK = threading.Lock()
+KV_LOCK = threading.Lock()
 
 MAX_TASK_LEN = 600
 MAX_MSG_LEN = 2000
@@ -159,6 +165,85 @@ def empty_state():
             "people": PEOPLE, "tasks": [], "messages": []}
 
 
+def kv_enabled():
+    return bool(STATE_URL and STATE_TOKEN)
+
+
+def kv_get():
+    """يرجّع الحالة المحفوظة في التخزين الثابت، أو None."""
+    if not kv_enabled():
+        return None
+    try:
+        req = urllib.request.Request(
+            STATE_URL + "/get/" + STATE_KEY,
+            headers={"Authorization": "Bearer " + STATE_TOKEN}, method="GET")
+        with urllib.request.urlopen(req, timeout=15) as r:
+            payload = json.load(r)
+        raw = payload.get("result") if isinstance(payload, dict) else None
+        if not raw:
+            return None
+        data = json.loads(raw) if isinstance(raw, str) else raw
+        return data if isinstance(data, dict) else None
+    except Exception as e:  # noqa: BLE001
+        print("kv_get failed:", e, flush=True)
+        return None
+
+
+def kv_set(data):
+    """يرفع الحالة على التخزين الثابت (في الخلفية، والفشل مايكسرش الكتابة)."""
+    if not kv_enabled():
+        return
+    try:
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    except Exception:  # noqa: BLE001
+        return
+
+    def _push():
+        if not KV_LOCK.acquire(blocking=False):
+            return
+        try:
+            req = urllib.request.Request(
+                STATE_URL + "/set/" + STATE_KEY, data=body,
+                headers={"Authorization": "Bearer " + STATE_TOKEN,
+                         "Content-Type": "text/plain; charset=utf-8"},
+                method="POST")
+            with urllib.request.urlopen(req, timeout=20) as r:
+                r.read()
+        except Exception as e:  # noqa: BLE001
+            print("kv_set failed:", e, flush=True)
+        finally:
+            KV_LOCK.release()
+
+    threading.Thread(target=_push, daemon=True).start()
+
+
+def kv_bootstrap():
+    """لو الديسك فاضي (ريستارت/ديبلوي) نرجّع الحالة من التخزين الثابت."""
+    if not kv_enabled():
+        return False
+    local = None
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            local = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        local = None
+    if local and (local.get("messages") or local.get("tasks")):
+        return False
+    remote = kv_get()
+    if not remote or not (remote.get("messages") or remote.get("tasks")):
+        return False
+    os.makedirs(DATA_DIR, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=DATA_DIR, prefix=".state-", suffix=".json")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(remote, f, ensure_ascii=False, indent=2)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, DATA_FILE)
+    print("state bootstrapped from remote KV: %d messages, %d tasks"
+          % (len(remote.get("messages") or []), len(remote.get("tasks") or [])), flush=True)
+    return True
+
+
 def load_state():
     try:
         with open(DATA_FILE, "r", encoding="utf-8") as f:
@@ -191,6 +276,7 @@ def save_state(data):
         except OSError:
             pass
         raise
+    kv_set(data)
 
 
 def stats_for(tasks):
@@ -688,6 +774,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(os.environ.get("PORT") or 8000)
     os.makedirs(DATA_DIR, exist_ok=True)
+    kv_bootstrap()
     print("براند نونا — serving on 0.0.0.0:%d (data: %s, agent token: %s)"
           % (port, DATA_FILE, "set" if AGENT_TOKEN else "NOT set"), flush=True)
     httpd = ThreadingHTTPServer(("0.0.0.0", port), Handler)
