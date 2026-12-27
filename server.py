@@ -18,6 +18,7 @@
 
 import base64
 import json
+import mimetypes
 import os
 import re
 import tempfile
@@ -27,12 +28,13 @@ import uuid
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(ROOT, "data")
 DATA_FILE = os.path.join(DATA_DIR, "state.json")
 IMAGE_DIR = os.path.join(DATA_DIR, "images")
+FILES_DIR = os.path.join(DATA_DIR, "files")
 AGENT_TOKEN = (os.environ.get("AGENT_TOKEN") or "").strip()
 LOCK = threading.Lock()
 
@@ -40,6 +42,19 @@ MAX_TASK_LEN = 600
 MAX_MSG_LEN = 2000
 MAX_MESSAGES = 5000
 MAX_IMAGE_BYTES = 4 * 1024 * 1024  # 4MB بعد فك التشفير
+MAX_FILE_BYTES = 12 * 1024 * 1024  # 12MB لأي مرفق
+FILE_MIME_OK = (
+    "application/pdf", "application/zip", "application/x-zip-compressed",
+    "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "text/plain", "text/csv",
+)
+FILE_EXT_OK = (".pdf", ".zip", ".doc", ".docx", ".xls", ".xlsx", ".txt", ".csv")
+
+def safe_name(name):
+    name = (name or "").strip().replace("\\", "/").split("/")[-1]
+    name = re.sub(r"[^\w\u0600-\u06FF.\- ]+", "_", name).strip(" .")
+    return (name or "file")[:80]
 TEAM_ROOM = "team"
 
 PEOPLE = [
@@ -347,6 +362,27 @@ class Handler(BaseHTTPRequestHandler):
                                 "role": person["role"]}
             return self._send(200, out)
 
+        if path.startswith("/api/files/"):
+            rest = unquote(path[len("/api/files/"):])
+            if "/" not in rest:
+                return self._send(400, {"error": "bad_file_path"})
+            fid, fname = rest.split("/", 1)
+            if not re.match(r"^[a-f0-9]{12}$", fid):
+                return self._send(400, {"error": "bad_file_id"})
+            fp = os.path.join(FILES_DIR, fid + "__" + safe_name(fname))
+            if not os.path.isfile(fp):
+                return self._send(404, {"error": "file_not_found"})
+            ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
+            disp = "inline" if ctype == "application/pdf" or ctype.startswith("image/") else "attachment"
+            with open(fp, "rb") as f:
+                body_bytes = f.read()
+            ascii_name = re.sub(r"[^\x20-\x7e]", "_", fname).replace('"', "") or "file"
+            return self._send(200, body_bytes, ctype, extra={
+                "Cache-Control": "max-age=86400",
+                "Content-Disposition": "%s; filename=\"%s\"; filename*=UTF-8''%s"
+                                        % (disp, ascii_name, quote(fname)),
+            })
+
         if path.startswith("/api/images/"):
             name = unquote(path[len("/api/images/"):])
             if not re.match(r"^[a-f0-9]{12}\.(png|jpg|jpeg|webp)$", name):
@@ -481,7 +517,8 @@ class Handler(BaseHTTPRequestHandler):
 
             text = (body.get("text") or "").strip()
             image = (body.get("image") or "").strip()
-            if not text and not image:
+            filedata = (body.get("file") or "").strip()
+            if not text and not image and not filedata:
                 return self._send(400, {"error": "text_required"})
             if len(text) > MAX_MSG_LEN:
                 return self._send(400, {"error": "text_too_long", "max": MAX_MSG_LEN})
@@ -505,6 +542,34 @@ class Handler(BaseHTTPRequestHandler):
                 with open(os.path.join(IMAGE_DIR, img_name), "wb") as f:
                     f.write(raw)
 
+            file_meta = None
+            if filedata:
+                fm = re.match(r"^data:([^;,]+);base64,(.+)$", filedata, re.S)
+                if not fm:
+                    return self._send(400, {"error": "bad_file",
+                                            "message": "الملف لازم يتبعت data URL بـ base64"})
+                fmime = fm.group(1).lower()
+                fname = safe_name(body.get("file_name") or "file")
+                ext = os.path.splitext(fname)[1].lower()
+                if fmime not in FILE_MIME_OK and ext not in FILE_EXT_OK:
+                    return self._send(415, {"error": "file_type_not_allowed",
+                                            "message": "الأنواع المسموحة: PDF, ZIP, Word, Excel, TXT, CSV"})
+                try:
+                    fraw = base64.b64decode(fm.group(2))
+                except Exception:  # noqa: BLE001
+                    return self._send(400, {"error": "bad_file_b64"})
+                if len(fraw) > MAX_FILE_BYTES:
+                    return self._send(413, {"error": "file_too_big", "max": MAX_FILE_BYTES})
+                os.makedirs(FILES_DIR, exist_ok=True)
+                with open(os.path.join(FILES_DIR, msg_id + "__" + fname), "wb") as f:
+                    f.write(fraw)
+                file_meta = {
+                    "file": "/api/files/%s/%s" % (msg_id, quote(fname)),
+                    "file_name": fname,
+                    "file_mime": fmime,
+                    "file_size": len(fraw),
+                }
+
             msg = {
                 "id": msg_id,
                 "room": room,
@@ -518,6 +583,8 @@ class Handler(BaseHTTPRequestHandler):
             }
             if img_name:
                 msg["image"] = "/api/images/" + img_name
+            if file_meta:
+                msg.update(file_meta)
             with LOCK:
                 data = load_state()
                 data_seq = max([m.get("seq", 0) for m in data["messages"]] or [0])
@@ -577,6 +644,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(404, {"error": "message_not_found", "id": msg_id})
                 save_state(data)
             for g in gone:
+                fpath = g.get("file") or ""
+                if fpath:
+                    try:
+                        os.remove(os.path.join(FILES_DIR, unquote(fpath).rsplit("/", 2)[-2] + "__" + safe_name(g.get("file_name") or "")))
+                    except OSError:
+                        pass
                 ip = (g.get("image") or "").rsplit("/", 1)[-1]
                 if ip:
                     try:
